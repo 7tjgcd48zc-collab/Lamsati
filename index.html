@@ -1,0 +1,152 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0"><title>قرار حجز لمستي</title>
+<meta name="claude:search" content="منصة تعليمية لمتجر لمستي الافتراضي لتأجير فساتين الزفاف. يدخل المستخدم بيانات طلب الحجز فيظهر القرار فوراً مع شرح السبب ومسار شجرة القرار وجدول القرار.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* layout: form beside live verdict, then decision path and table; stacks on phones */
+:root{--bg:#f6f4f8;--card:#fff;--ink:#2a1e3a;--mute:#685d78;--line:#ddd6e6;--accent:#6b3d8f;--soft:#eee7f5;--ok:#1d7350;--warn:#8c5b00;--bad:#a32642;--info:#245f94}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17121f;--card:#211a2c;--ink:#f0ebf6;--mute:#b4a9c4;--line:#3a3049;--accent:#c39be6;--soft:#2f2541;--ok:#6fd1a5;--warn:#e9bd62;--bad:#f28ba1;--info:#86bdf0;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#17121f;--card:#211a2c;--ink:#f0ebf6;--mute:#b4a9c4;--line:#3a3049;--accent:#c39be6;--soft:#2f2541;--ok:#6fd1a5;--warn:#e9bd62;--bad:#f28ba1;--info:#86bdf0;color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font:16px/1.8 "IBM Plex Sans Arabic","DejaVu Sans",Tahoma,sans-serif}
+main{max-width:960px;margin:auto;padding-block:24px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));direction:rtl;display:grid;gap:20px}
+h1,h2{font-family:"El Messiri","DejaVu Sans",serif;line-height:1.4;margin:0;text-wrap:balance}
+h1{font-size:2.1rem;color:var(--accent)}h2{font-size:1.3rem;margin-bottom:12px}
+p{margin:4px 0}.mute{color:var(--mute);font-size:.9rem}
+section,.box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px;min-width:0}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:20px;align-items:start}
+label{display:block;font-weight:600;margin-top:12px;font-size:.93rem}
+input,select{width:100%;box-sizing:border-box;font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+button{font:inherit;cursor:pointer;border:1px solid var(--accent);background:transparent;color:var(--accent);border-radius:6px;padding:6px 14px}
+button.main{background:var(--accent);color:var(--card);font-weight:600}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+#verdict{border-top:8px solid var(--c,var(--accent))}
+#vt{font-size:1.6rem;color:var(--c);margin:0 0 6px}
+#why{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+#why ol{padding-inline-start:22px;margin:8px 0}
+.node{border:1px solid var(--line);border-radius:8px;padding:8px 12px;opacity:.55}
+.step{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center}
+.step .leaf{font-size:.88rem}
+.on{opacity:1;border:2px solid var(--accent);background:var(--soft)}
+.arm{font-size:.8rem;color:var(--mute);text-align:center}
+.down{text-align:center;color:var(--mute);font-size:.8rem}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.88rem;min-width:520px}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:center}th:first-child,td:first-child{text-align:start}
+td.hit,th.hit{background:var(--soft);font-weight:700;color:var(--accent)}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@600&family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap">
+<main lang="ar" dir="rtl">
+<header>
+<h1>لمستي</h1>
+<p>نظام دعم قرار حجز فساتين الزفاف. أدخلي بيانات الطلب ويظهر القرار مباشرة.</p>
+<p class="mute">نموذج تعليمي لمقرر تحليل وتصميم نظم الأعمال (1). الموديلات والحجوزات أمثلة افتراضية.</p>
+</header>
+<section>
+<h2>تعريف المشكلة</h2>
+<p>عند مراجعة طلبات الحجز يدوياً قد يُحجز الفستان نفسه لمناسبتين متقاربتين، أو يُثبَّت موعد دون عربون، أو يُسلَّم فستان لعميلة لم تسدد تلفاً سابقاً. وقد يختلف القرار من موظفة إلى أخرى.</p>
+<p><strong>القرار المطلوب:</strong> ما الإجراء المناسب لطلب حجز فستان في تاريخ محدد؟</p>
+</section>
+<div class="box">
+<p><strong>جربي حالة جاهزة:</strong></p>
+<div class="chips" id="cases"></div>
+</div>
+<div class="two">
+<section>
+<h2>بيانات طلب الحجز</h2>
+<form id="f">
+<label for="name">اسم العميلة (اختياري)</label><input id="name" autocomplete="off" placeholder="مثال: نورة">
+<label for="dress">موديل الفستان</label><select id="dress"></select>
+<label for="date">تاريخ المناسبة</label><input id="date" type="date">
+<p class="mute" id="booked"></p>
+<label for="due">هل عليها مبالغ مستحقة أو تلف غير مسدد؟</label><select id="due"><option value="0">لا</option><option value="1">نعم</option></select>
+<label for="dep">هل دُفع العربون؟</label><select id="dep"><option value="1">نعم</option><option value="0">لا</option></select>
+<label for="late">عدد مرات التأخر السابقة في الإرجاع</label><input id="late" type="number" min="0" step="1" value="0">
+</form>
+</section>
+<section id="verdict" aria-live="polite">
+<p class="mute">القرار</p>
+<h2 id="vt"></h2>
+<p id="va"></p>
+<p><button class="main" id="ask" type="button" aria-expanded="false">ليش هذا القرار؟</button></p>
+<div id="why" hidden></div>
+</section>
+</div>
+<section><h2>مسار القرار في الشجرة</h2><div id="tree"></div></section>
+<section><h2>جدول القرار المختصر</h2><div class="scroll"><table id="tbl"></table></div>
+<p class="mute">— تعني أن الشرط لا يؤثر. يتظلل عمود القاعدة المطبقة.</p></section>
+</main>
+<script>
+const DRESSES={"لؤلؤة":["2027-01-15","2027-03-05"],"ياسمين":["2027-02-10"],"أصيلة":["2027-01-22","2027-02-19"],"نجمة":[]};
+const GAP=5, DAY=864e5;
+const CONDS=["عليها مستحقات أو تلف غير مسدد؟","الفستان متاح في التاريخ؟","دُفع العربون؟","سبق لها التأخر في الإرجاع؟"];
+const RULES=[
+{c:["Y",null,null,null],t:"رفض الحجز",col:"var(--bad)",a:"يُرفض الطلب إلى أن تُسدد المستحقات أو قيمة التلف، ثم يُقدَّم من جديد."},
+{c:["N","N",null,null],t:"اقتراح بديل أو قائمة انتظار",col:"var(--info)",a:"يُقترح موديل آخر متاح، أو تُضاف العميلة إلى قائمة الانتظار."},
+{c:["N","Y","N",null],t:"تعليق الحجز لحين دفع العربون",col:"var(--warn)",a:"لا يُثبَّت التاريخ قبل دفع العربون."},
+{c:["N","Y","Y","Y"],t:"قبول بشرط تأمين إضافي",col:"var(--warn)",a:"يُقبل الحجز بعد دفع تأمين إضافي يغطي احتمال التأخر."},
+{c:["N","Y","Y","N"],t:"تأكيد الحجز",col:"var(--ok)",a:"يُؤكد الحجز ويُحجز الفستان لتاريخ المناسبة."}];
+const CASES=[["تأكيد","نجمة","2027-02-01",0,1,0],["تأمين إضافي","نجمة","2027-02-01",0,1,2],["بانتظار العربون","نجمة","2027-02-01",0,0,0],["الفستان غير متاح","لؤلؤة","2027-01-17",0,1,0],["رفض","ياسمين","2027-03-20",1,1,0]];
+const $=id=>document.getElementById(id);
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
+const isFree=(d,date)=>DRESSES[d].every(b=>Math.abs(Date.parse(b)-Date.parse(date))>GAP*DAY);
+function today(){const n=new Date();return new Date(n-n.getTimezoneOffset()*6e4).toISOString().slice(0,10)}
+function decide(v){const i=v[0]==="Y"?0:v[1]==="N"?1:v[2]==="N"?2:v[3]==="Y"?3:4;return i}
+for(const d in DRESSES)$("dress").append(el("option",d));
+CASES.forEach(([n,d,date,due,dep,late])=>{const b=el("button",n);b.type="button";b.onclick=()=>{$("dress").value=d;$("date").value=date;$("due").value=due;$("dep").value=dep;$("late").value=late;render()};$("cases").append(b)});
+function render(){
+ const d=$("dress").value,date=$("date").value,late=Number($("late").value);
+ $("booked").textContent=DRESSES[d].length?"مواعيد محجوزة لهذا الموديل: "+DRESSES[d].join("، "):"لا توجد حجوزات لهذا الموديل.";
+ let err="";
+ if(!date)err="اختاري تاريخ المناسبة ليظهر القرار.";
+ else if(date<today())err="تاريخ المناسبة مضى. اختاري تاريخاً قادماً.";
+ else if($("late").value===""||late<0||!Number.isInteger(late))err="اكتبي عدد مرات التأخر كرقم صحيح (صفر أو أكثر).";
+ const v=[$("due").value==="1"?"Y":"N",!err&&isFree(d,date)?"Y":"N",$("dep").value==="1"?"Y":"N",late>0?"Y":"N"];
+ const k=err?-1:decide(v),r=RULES[k];
+ $("verdict").style.setProperty("--c",r?r.col:"var(--mute)");
+ $("vt").textContent=r?r.t:"البيانات غير مكتملة";
+ const who=$("name").value.trim();
+ $("va").textContent=r?(who?"طلب "+who+": ":"")+r.a:err;
+ $("ask").disabled=!r;
+ const alts=r&&k===1?Object.keys(DRESSES).filter(x=>x!==d&&isFree(x,date)):[];
+ if(alts.length)$("va").textContent+=" الموديلات المتاحة في هذا التاريخ: "+alts.join("، ")+".";
+ explain(k,v,d,date,late);tree(k,v);table(k);
+}
+function explain(k,v,d,date,late){
+ const w=$("why");w.replaceChildren();if(k<0){w.hidden=true;return}
+ const used=[1,2,3,4,4][k];
+ const facts=[v[0]==="Y"?"على العميلة مستحقات أو تلف غير مسدد.":"لا توجد مستحقات أو تلف غير مسدد.",
+  v[1]==="Y"?`موديل «${d}» متاح: لا يوجد حجز خلال ${GAP} أيام قبل ${date} أو بعده.`:`موديل «${d}» غير متاح: يوجد حجز خلال ${GAP} أيام من ${date}.`,
+  v[2]==="Y"?"العربون مدفوع.":"العربون غير مدفوع.",
+  v[3]==="Y"?`سجل العميلة فيه تأخر سابق (العدد: ${late}).`:"لا يوجد تأخر سابق."];
+ w.append(el("p",`طُبقت القاعدة ق${k+1}. الشروط التي فُحصت بالترتيب:`));
+ const ol=el("ol");for(let i=0;i<used;i++)ol.append(el("li",facts[i]));w.append(ol);
+ const IF=["إذا ← (مستحقات = نعم)","إذا ← (مستحقات = لا) و(متاح = لا)","إذا ← (مستحقات = لا) و(متاح = نعم) و(العربون = لا)","إذا ← (مستحقات = لا) و(متاح = نعم) و(العربون = نعم) و(تأخر سابق = نعم)","إذا ← (مستحقات = لا) و(متاح = نعم) و(العربون = نعم) و(تأخر سابق = لا)"];
+ w.append(el("p",`القاعدة: ${IF[k].replace("إذا ← ","إذا ")} فإن القرار: ${RULES[k].t}.`));
+ if(used<4)w.append(el("p","بقية الشروط لم تؤثر في هذه الحالة.","mute"));
+ const next=["لو سُددت المستحقات، يُفحص توفر الفستان ثم بقية الشروط.","لو اختير تاريخ أو موديل متاح، يُفحص العربون.","لو دُفع العربون، يُفحص سجل التأخر.","لو كان السجل خالياً من التأخر، يُؤكد الحجز دون تأمين إضافي.",""][k];
+ if(next)w.append(el("p","ما الذي يغيّر القرار؟ "+next));
+}
+function tree(k,v){
+ const t=$("tree");t.replaceChildren();
+ const exit=["Y","N","N","Y"],go=["N","Y","Y","N"],ar=x=>x==="Y"?"نعم":"لا";
+ const reach=k<0?-1:[0,1,2,3,3][k];
+ CONDS.forEach((c,i)=>{
+  const row=el("div",null,"step");
+  row.append(el("div",c,"node"+(i<=reach?" on":"")),el("div",ar(exit[i])+" ←","arm"),el("div",RULES[i].t,"node leaf"+(k===i?" on":"")));
+  t.append(row,el("div",ar(go[i])+" ↓","down"));
+ });
+ t.append(el("div",RULES[4].t,"node leaf"+(k===4?" on":"")));
+}
+function table(k){
+ const t=$("tbl");t.replaceChildren();
+ const row=(head,cells,tag="td")=>{const tr=el("tr");tr.append(el(tag,head));cells.forEach((x,i)=>tr.append(el(tag,x,i===k?"hit":"")));t.append(tr)};
+ row("الشرط / القاعدة",RULES.map((_,i)=>"ق"+(i+1)),"th");
+ CONDS.forEach((c,j)=>row(c,RULES.map(r=>r.c[j]?(r.c[j]==="Y"?"نعم":"لا"):"—")));
+ RULES.forEach((r,a)=>row(r.t,RULES.map((_,i)=>i===a?"✓":"")));
+}
+$("ask").onclick=()=>{const w=$("why");w.hidden=!w.hidden;$("ask").setAttribute("aria-expanded",!w.hidden)};
+$("f").onsubmit=e=>e.preventDefault();
+$("f").oninput=render;
+$("date").min=today();$("date").value="2027-02-01";$("dress").value="نجمة";
+render();
+</script>
+</body></html>
